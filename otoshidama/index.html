@@ -83,7 +83,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 .qs{font-weight:800;font-size:19px}.qb{font-size:32px;line-height:1.25}.flock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .flock svg{display:block;width:34px;height:34px;margin:auto}.who{display:inline-block;width:36px;height:36px;vertical-align:middle}.who svg{display:block;width:36px;height:36px}
 .op.four{grid-template-columns:repeat(4,minmax(0,1fr))}#ui,.card{touch-action:pan-y}
-@media(max-height:700px){.card{padding:12px;gap:7px;border-radius:16px}.card h2{font-size:24px}#ui{padding:6px}.li{padding:2px 8px}.li svg{width:28px;height:28px}.cnt{font-size:52px}
+@media(max-height:760px){.menu{gap:5px}.menu .gm button{min-height:40px;padding:4px 11px}.menu .gm .note{font-size:13px}.menu .tg{min-height:40px;font-size:15px}.menu>button{min-height:44px;padding:6px}.card{padding:12px;gap:7px;border-radius:16px}.card h2{font-size:24px}#ui{padding:6px}.li{padding:2px 8px}.li svg{width:28px;height:28px}.cnt{font-size:52px}
  .qs{font-size:17px;line-height:1.35}.qb{font-size:27px}.flock svg{width:30px;height:30px}.op button{min-height:48px}.op.cells button{min-height:44px;font-size:20px}.op.five button{min-height:56px;font-size:23px}.op.jk button{min-height:80px}.hand{font-size:66px}.rule{font-size:32px}}
 #net{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:4px}
 </style>
@@ -103,8 +103,8 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 const DB_URL = "https://otoshidama-807e2-default-rtdb.asia-southeast1.firebasedatabase.app";              // Firebase Realtime Database のURL（https://〜 を " " の中に貼る）
 const ROOM   = "otoshidama2027"; // 部屋の名前（英数字）
 // 遊ぶ順番と賞金 [1位, 2位, 3位]。8ゲームの合計は20,000円
-const PRIZE  = {card:[600,300,100], quick:[800,400,100], stop:[1000,500,200], jk:[1200,600,200],
-                touch:[1500,700,300], brain:[1800,900,300], flag:[2000,1000,500], bal:[3000,1500,500]};
+const PRIZE  = {quick:[600,300,100], jk:[800,400,100], touch:[1000,500,200], brain:[1200,600,200],
+                flag:[1500,700,300], bal:[1800,900,300], stop:[2000,1000,500], card:[3000,1500,500]};
 /* ==================================================== */
 </script>
 <script>
@@ -455,12 +455,12 @@ function ui(){
   else if(!isHost&&!S.host&&!T.demo)h='<div class="card"><h2>進行役を待っています</h2><p>進行役の画面が開くと続きから始まります。</p></div>';
   else if(g.ph==='lobby'){
     const n=[0,1,2,3,4].filter(seated).length,all=g.done.length===NG;
-    h=`<div class="card"><h2>${all?'全ゲーム終了！':g.done.length?'つぎの勝負':'対戦メニュー'}</h2><p class="note">上から順に、賞金が上がっていきます</p>`;
-    if(isHost){h+=`${T.demo?'<p class="note">お試しモード：相手はコンピューターです</p>':`<p>参加中 ${n}人 / 5人</p>`}`;
+    h=`<div class="card menu"><h2>${all?'全ゲーム終了！':g.done.length?'つぎの勝負':'対戦メニュー'}</h2>`;
+    if(isHost){h+=`<p class="note">${T.demo?'お試しモード：相手はコンピューター':`参加中 <b>${n}人</b> / 5人`}　下ほど高額</p>`;
+      if(g.done.length)h+=`<button data-a="fin" ${all?'':'class="sub"'}>${all?'最終結果を発表':'ここまでで結果発表'}</button>`;
       const nx=ORDER.find(k=>!g.done.includes(k));h+=ORDER.map((k,j)=>{const x=GAMES[k];return `<div class="gm"><span>${j+1}. ${x.n}<br><span class="note">${x.g}　${PZ(k).map(v=>v.toLocaleString()).join(' / ')}円</span></span><button class="sub" data-a="prac" data-k="${k}" ${n||g.bots?'':'disabled'}>練習</button><button class="${k===nx?'':'sub'}" data-a="start" data-k="${k}" ${(n&&!g.done.includes(k)&&(!g.bots||T.demo))?'':'disabled'}>${g.done.includes(k)?'済み':'本番'}</button></div>`}).join('');
-      if(!T.demo)h+=`<label class="tg"><input type="checkbox" id="cBot" data-a="bots" ${g.bots?'checked':''}><span>空席にコンピューターを入れる（練習だけ）</span></label>`;
-      if(g.done.length)h+=`<button data-a="fin">${all?'最終結果を発表':'ここまでで結果発表'}</button>`;
-      h+=T.demo?'<button class="sub" data-a="quit">お試しをやめる</button>':`<p class="note">進行役の画面は、終わるまで閉じずに開いたままにしてください。</p><button class="sub" data-a="reset">${armed?'本当に全部消す（もう一度押す）':'金額と参加者をリセット'}</button>`;
+      if(!T.demo&&!all)h+=`<label class="tg"><input type="checkbox" id="cBot" data-a="bots" ${g.bots?'checked':''}><span>空席にコンピューターを入れる（練習だけ）</span></label>`;
+      h+=T.demo?'<button class="sub" data-a="quit">お試しをやめる</button>':`${all?'':'<p class="note">この画面は終わるまで閉じないでください</p>'}<button class="sub" data-a="reset">${armed?'本当に全部消す（もう一度押す）':'金額と参加者をリセット'}</button>`;
     }else h+='<p>進行役がゲームを選ぶまで待ってください。</p>'+(me>=0?`<div class="list">${li(me,'あなた')}</div>`:'');
     h+='</div>'}
   else if(g.ph==='play'&&now()<g.t0){const x=GAMES[g.k];h=`<div class="card"><h2>${x.n}</h2><p>${g.prac?'練習（お金は動きません）':'本番　'+PTXT(g.k)}</p><p>${x.r}</p><p><b>${x.c}</b></p><div class="big cnt" id="cd"></div></div>`}
