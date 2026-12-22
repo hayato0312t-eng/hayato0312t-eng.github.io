@@ -81,6 +81,10 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 .op.cells{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.op.cells button{padding:0;min-height:44px;font-size:22px}
 .op button.ok{background:#17935a;color:#fff;opacity:1}.op button.my{outline:4px solid var(--red)}
 .qs{font-weight:800;font-size:19px}.qb{font-size:32px;line-height:1.25}.flock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.flock svg{display:block;width:34px;height:34px;margin:auto}.who{display:inline-block;width:36px;height:36px;vertical-align:middle}.who svg{display:block;width:36px;height:36px}
+.op.four{grid-template-columns:repeat(4,minmax(0,1fr))}#ui,.card{touch-action:pan-y}
+@media(max-height:700px){.card{padding:12px;gap:7px;border-radius:16px}.card h2{font-size:24px}#ui{padding:6px}.li{padding:2px 8px}.li svg{width:28px;height:28px}.cnt{font-size:52px}
+ .qs{font-size:17px;line-height:1.35}.qb{font-size:27px}.flock svg{width:30px;height:30px}.op button{min-height:48px}.op.cells button{min-height:44px;font-size:20px}.op.five button{min-height:56px;font-size:23px}.op.jk button{min-height:80px}.hand{font-size:66px}.rule{font-size:32px}}
 #net{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:4px}
 </style>
 <main id="app" hidden>
@@ -469,7 +473,7 @@ function ui(){
     else if(ty==='touch'&&q){h=`<div class="card"><p class="qs">${me>=0&&M.n>=20?'ゴール！ ほかの人を待っています':'赤1 → 青1 → 赤2 → 青2 …'}　<span id="tl"></span></p><div class="op five">${q.nums.map((x,i)=>`<button data-q="${i}" class="${x%2?'red':'blue'}${me>=0&&x<=M.n?' hit':''}" ${me<0||!g.act[me]||now()<M.shk?'disabled':''}>${Math.ceil(x/2)}</button>`).join('')}</div><p class="note">まちがえると少し止まります</p></div>`}
     else if(ty==='brain'||ty==='card'){const mine=M.pr===q.key,dis=mine||me<0||!g.act[me]?'disabled':'',bt=(v,o)=>`<button data-q="${v}" class="${mine&&M.op===v?'my':''}" ${dis}>${esc(o)}</button>`;
       h=`<div class="card"><p class="note">${q.r} / ${q.of}　のこり <span id="tl"></span></p>`+(ty==='card'?`<div class="qs">カードを1枚えらぶ</div><div class="op five">${[1,2,3,4,5].map(v=>bt(v,v)).join('')}</div>`:
-      `<div class="qs">${q.who!=null?`<span style="display:inline-block;width:40px;vertical-align:middle">${face(COL[q.who])}</span> `:''}${q.qs.split('\n').map(esc).join('<br>')}</div>${q.big?`<div class="big qb">${esc(q.big)}</div>`:''}${q.fl?`<div class="flock">${q.fl.map(c=>face(COL[c])).join('')}</div>`:''}<div class="op${q.cell?' cells':''}">${q.op.map((o,i)=>bt(i,o)).join('')}</div>`)+`<p><b>${mine?'決定！ ほかの人を待っています':ty==='brain'&&me>=0?(q.cell?'ちがう文字をタップ':'答えを1つタップ'):'&nbsp;'}</b></p></div>`}}
+      `<div class="qs">${q.who!=null?`<span class="who">${face(COL[q.who])}</span> `:''}${q.qs.split('\n').map(esc).join('<br>')}</div>${q.big?`<div class="big qb">${esc(q.big)}</div>`:''}${q.fl?`<div class="flock">${q.fl.map(c=>face(COL[c])).join('')}</div>`:''}<div class="op${q.cell?' cells':q.fl?' four':''}">${q.op.map((o,i)=>bt(i,o)).join('')}</div>`)+`<p><b>${mine?'決定！ ほかの人を待っています':ty==='brain'&&me>=0?(q.cell?'ちがう文字をタップ':'答えを1つタップ'):'&nbsp;'}</b></p></div>`}}
   else if(g.ph==='res'){
     h=`<div class="card"><h2>${GAMES[g.k].n}${g.prac?'（練習）':''}</h2><div class="list">${g.ord.map((i,j)=>li(i,`<small>${fmt(g.k,g.pt[i])}　</small>${g.prac?(j+1)+'位':'+'+yen(g.gain[i])}`,j===0)).join('')}</div><p class="note">同点のときは速さなどで決め、それも同じなら抽選です</p>${isHost?'<button data-a="lobby">メニューにもどる</button>':'<p>進行役が次へ進めます。</p>'}</div>`}
   else if(g.ph==='fin'){const o=[0,1,2,3,4].filter(i=>S.pl[i]||T.demo||g.sc[i]).sort((a,b)=>g.sc[b]-g.sc[a]),v=i=>g.sc[i],sum=o.reduce((a,i)=>a+v(i),0);
