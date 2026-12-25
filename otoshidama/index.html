@@ -133,7 +133,7 @@ const IX=()=>Array.from({length:N},(_,i)=>i), $=i=>document.getElementById(i), W
 const COL=['#e5352b','#2a6fdb','#f2b705','#17935a','#8a4bd0','#e85a9b','#14a3a8','#8b5a2b'], CN=['あか','あお','きいろ','みどり','むらさき','ピンク','みずいろ','ちゃいろ'];
 const GAMES=[
  {t:'bal',n:'風船割りバトル',g:'瞬発',r:'ほかの人の背中の風船にぶつかって割ると1点。最後まで守れば1点。3回戦。アイテムは 速＝加速、盾＝1回防ぐ、風＝割れた風船が復活、止＝ほかの全員を止める。',c:'画面をドラッグで移動、ボタンでダッシュ'},
- {t:'quick',n:'早押し勝負',g:'瞬発',r:'「押せ！」が出たら一番早くタップ。にせの合図でお手つきすると0点。8回戦。',c:'画面のどこでもタップ'},
+ {t:'quick',n:'早押し勝負',g:'瞬発',r:'本物は「押せ！」だけ。「押すな」「押す？」「挿せ」などのにせものを押すと0点。背景の色や音では見分けられません。8回戦。',c:'画面のどこでもタップ'},
  {t:'flag',n:'赤上げて白上げて',g:'判断',r:'指示どおりに旗を動かそう。「上げないで」「入れかえて」や3つ続きも。文字の色にだまされないで。全30回。',c:'左半分で赤、右半分で白の旗が上下'},
  {t:'touch',n:'赤青数字タッチ',g:'頭脳',r:'赤1→青1→赤2→青2…と、赤と青を交互に10まで押す。次の番号は表示されません。3人ゴールで終了、3回戦。',c:'赤1からスタート'},
  {t:'jk',n:'後出しじゃんけん',g:'判断',r:'出てきた手に「勝て」「負けろ」「あいこ」の指示どおりに後出し。20問を早く解いた人ほど高得点。3回戦。',c:'グー・チョキ・パーをタップ'},
@@ -282,9 +282,10 @@ function award(g,f,t,ok,vals,tb,wait,title){const q=f.q;q.vals=vals;q.add=z5();o
   for(let i=0;i<N;i++){f.pt[i]+=q.add[i];f.tb[i]+=tb[i]}
   q.title=title||(ok.length?nm(ok[0])+'が1位！':'全員0点！');q.over=t+wait;log('',ok.length?'win':'bad',ok[0]??-1)}
 const sec=ms=>(ms/1000).toFixed(2)+'秒';
+const FAKE=['押すな！','押す？','おす？','挿せ！','挿す！','推せ！','押忍！','押した！','押せない','押せ？','おせち！','消せ！'], CUE=['#d9731a','#1f5fc4','#c4387b','#17935a','#7a3fc0','#b9221b'];
 function tQuick(g,f,t){
-  const q=rounds(f,t,RT(g),()=>{const go=Math.round(t+rnd(3000,7000)),fk=[];let u=t+rnd(1400,2400);while(u<go-1100&&fk.length<3){fk.push([Math.round(u),Math.floor(rnd(0,4))]);u+=rnd(1300,2200)}
-    for(const b in HO.bots)HO.bots[b].m=Math.random()<.1?-1:rnd(260,620);return{go,fk}});if(!q)return;
+  const q=rounds(f,t,RT(g),()=>{const go=Math.round(t+rnd(3500,9000)),fk=[],w=shuf(FAKE.map((_,i)=>i)),c=shuf([0,1,2,3,4,5]);let u=t+rnd(1200,2000);while(u<go-950&&fk.length<5){fk.push([Math.round(u),w[fk.length],c[fk.length]]);u+=rnd(950,1700)}const gc=c[fk.length]; // 本物の色も毎回くじ引き
+    for(const b in HO.bots)HO.bots[b].m=Math.random()<.1?-1:rnd(260,620);return{go,fk,gc}});if(!q)return;
   const R=HO.Q.res;for(const b in HO.bots){const m=HO.bots[b].m;if(!R[b]&&t>q.go+(m<0?-900:m))R[b]={ms:m}}
   if(t>q.go+2600||g.act.every((x,i)=>!x||R[i])){const ok=Object.keys(R).map(Number).filter(i=>R[i].ms>=0).sort((a,b)=>R[a].ms-R[b].ms);
     award(g,f,t,ok,z5().map((_,i)=>!R[i]?'押せず':R[i].ms<0?'お手つき':(R[i].ms/1000).toFixed(3)+'秒'),z5().map((_,i)=>R[i]&&R[i].ms>=0?R[i].ms:3000),3500)}
@@ -468,8 +469,8 @@ function draw(){
       else{let bg='#2b1512',a='よーい…',b='',z=110;
         if(q&&on&&!q.over){nh=q.r+' / '+q.of+'回戦';
           if(M.pr===q.key){bg='#444';a=M.ms<0?'お手つき！':(M.ms/1000).toFixed(3)+'秒';b='ほかの人を待っています'}
-          else if(t>=q.go){bg='#17935a';a='押せ！';z=230;if(M.goK!==q.key){M.goK=q.key;M.goP=pn;SE.go()}}
-          else{const k2=q.fk.find(x=>t>=x[0]&&t<x[0]+650);if(k2){bg=['#d9731a','#1f5fc4','#c4387b','#b89000'][k2[1]];a=['押すな！','押忍！','推し！','餅！'][k2[1]];z=170}else b='「押せ！」が出たらタップ'}}
+          else if(t>=q.go){bg=CUE[q.gc];a='押せ！';z=170;if(M.goK!==q.key){M.goK=q.key;M.goP=pn;SE.go()}}
+          else{const k2=q.fk.find(x=>t>=x[0]&&t<x[0]+650);if(k2){bg=CUE[k2[2]];a=FAKE[k2[1]];z=170;if(M.fk!==q.key+k2[0]){M.fk=q.key+k2[0];SE.go()}}else b='「押せ！」が出たらタップ'}}
         else if(q&&q.over)a='';
         full(bg);txt(a,400,460,Math.min(z,760/Math.max(1,a.length)),'#fff',null,DG);if(b)txt(b,400,640,42,'#fff',null)}}
     if(stick&&me>=0){cx.setTransform(dpr,0,0,dpr,0,0);const x=stick.x-r.left,y=stick.y-r.top;circ(x,y,58,'#fff4');circ(x+stick.dx,y+stick.dy,26,'#fffb')}
