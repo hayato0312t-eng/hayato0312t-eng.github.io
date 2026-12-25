@@ -34,7 +34,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 #seats span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 150px}
 #home,#mk,#inv{display:grid;gap:12px}#mk{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px}.fl{font-weight:800}
-#ns,#qs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#qs{grid-template-columns:repeat(4,minmax(0,1fr))}#ns button,#qs button{padding:4px;background:#ead9c4;font-size:16px;min-height:44px}#ns .on,#qs .on{background:var(--gold)}
+#ns,#qs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#qs{grid-template-columns:repeat(4,minmax(0,1fr))}#ns button,#qs button{padding:4px;background:#ead9c4;font-size:16px;min-height:44px}#ms{display:grid;grid-template-columns:1fr 1fr;gap:6px}#ms button{background:#ead9c4;font-size:16px;min-height:48px;padding:6px}#yb{display:grid;gap:12px}#ns .on,#qs .on,#ms .on{background:var(--gold)}
 .money{display:flex;gap:8px;align-items:center;font-weight:800}.money input{flex:1;font-family:inherit;font-weight:800;font-size:20px;padding:12px;border:2px solid #ead9c4;border-radius:12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}.sm{font-size:13px}#join #mk p{text-align:left}
 #inv{background:var(--deep);border-radius:16px;padding:14px}#inv p{font-weight:800}#line{display:grid;place-items:center;min-height:48px;border-radius:14px;background:#06a04a;color:#fff;font-weight:800;text-decoration:none}
 #last{background:var(--paper);color:var(--ink);border-radius:14px;padding:12px;font-weight:800}#last p{text-align:left}
@@ -42,7 +42,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 </style>
 <section id="join"><div>
   <svg id="hero" viewBox="0 0 520 190" aria-hidden="true"></svg>
-  <h1>お年玉争奪戦</h1>
+  <h1 id="ttl">お年玉争奪戦</h1>
   <p id="lead">瞬発・頭脳・判断の7番勝負。<br>だんだん賞金が上がり、最後まで逆転あり！</p>
   <div id="online" style="display:grid;gap:12px" hidden>
     <input id="name" maxlength="6" placeholder="よび名（6文字まで）" aria-label="よび名" autocomplete="off">
@@ -55,11 +55,12 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
     <button id="bMake">部屋を作る</button>
     <form id="mk" hidden>
       <div class="fl">人数</div><div id="ns"></div>
-      <label class="fl" for="tot">お年玉の総額（7ゲームの合計）</label>
+      <div class="fl">遊び方</div><div id="ms"></div>
+      <div id="yb"><label class="fl" for="tot">お年玉の総額（7ゲームの合計）</label>
       <div class="money"><input id="tot" type="number" inputmode="numeric" min="1000" max="1000000" step="100" value="20000"><span>円</span></div>
-      <div id="qs"></div><p id="pv"></p>
+      <div id="qs"></div></div><p id="pv"></p>
       <button>この内容で部屋を作る</button>
-      <p class="sm">お年玉を出す人が用意したお金で遊んでください。参加者からお金を集めて取り合う使い方はしないでください。</p>
+      <p class="sm" id="cau">お年玉を出す人が用意したお金で遊んでください。参加者からお金を集めて取り合う使い方はしないでください。</p>
     </form>
     <form id="go" class="money"><input id="rn" inputmode="numeric" maxlength="6" placeholder="部屋番号（6けた）" aria-label="部屋番号" autocomplete="off"><button class="sub">入る</button></form>
   </div>
@@ -128,7 +129,8 @@ const BASE   = {quick:[700,300,200], jk:[900,400,200], touch:[1200,600,200], bra
 </script>
 <script>
 {
-let N=5,TOTAL=20000,ROOM=''; // 人数・総額・部屋番号
+let N=5,TOTAL=20000,ROOM='',PT=false; // PT=お金を使わないポイント戦
+const UN=()=>PT?'pt':'円'; // 人数・総額・部屋番号
 const IX=()=>Array.from({length:N},(_,i)=>i), $=i=>document.getElementById(i), W=800, H=1000;
 const COL=['#e5352b','#2a6fdb','#f2b705','#17935a','#8a4bd0','#e85a9b','#14a3a8','#8b5a2b'], CN=['あか','あお','きいろ','みどり','むらさき','ピンク','みずいろ','ちゃいろ'];
 const GAMES=[
@@ -146,19 +148,20 @@ const RD={bal:[3,1],quick:[8,3],flag:[20,10],touch:[2,1],jk:[3,1],brain:[4,3],ca
 const HD=[['グー','✊'],['チョキ','✌️'],['パー','✋']];
 let PRIZE=BASE;
 function setRoom(c){N=Math.max(2,Math.min(8,c.n|0));TOTAL=Math.max(1000,Math.min(1000000,c.total|0));
-  const u=TOTAL<5000?10:100,ks=Object.keys(BASE),fl=x=>Math.floor(x/u+1e-6)*u;PRIZE={};let used=0;
+  PT=!!c.pt;const u=TOTAL<5000?10:100,ks=Object.keys(BASE),fl=x=>Math.floor(x/u+1e-6)*u;PRIZE={};let used=0;
   ks.forEach((k,i)=>{const pot=i===ks.length-1?TOTAL-used:fl(BASE[k].reduce((a,b)=>a+b)/20000*TOTAL);used+=pot;
     const sh=N===2?[0]:N===3?[0,.3]:[0,BASE[k][1]/BASE[k].reduce((a,b)=>a+b),BASE[k][2]/BASE[k].reduce((a,b)=>a+b)],v=sh.map(x=>fl(pot*x));v[0]=pot-v.reduce((a,b)=>a+b);PRIZE[k]=v});
+  if(PT)ks.forEach(k=>{PRIZE[k]=BASE[k].map(v=>v/100).slice(0,Math.min(3,N))}); // ポイント戦は順位ごとの点
   document.documentElement.style.setProperty('--n',N);document.body.classList.toggle('many',N>5)}
 const CARDS=()=>Math.max(3,N); // かぶったらアウトのカード枚数
 const ORDER=Object.keys(BASE).map(t=>GAMES.findIndex(x=>x.t===t)), PZ=k=>PRIZE[GAMES[k].t];
-const PTXT=k=>PZ(k).map((v,i)=>`${i+1}位 ${v.toLocaleString('ja-JP')}円`).join('・');
+const PTXT=k=>PZ(k).map((v,i)=>`${i+1}位 ${v.toLocaleString('ja-JP')}${UN()}`).join('・');
 const fmt=(k,v)=>v+'点';
 const AW=1000,AH=1500; // 風船割りの会場の広さ
 const ITEM={fast:['速','#ff7a2f','スピードアップ'],shield:['盾','#1f5fc4','盾'],revive:['風','#d9367a','風船'],stop:['止','#5b2a7a','ストップ']};
 const ROCK=[[250,430],[750,430],[500,750],[250,1070],[750,1070]], RR=44;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const yen=n=>Number(n||0).toLocaleString('ja-JP')+'円';
+const yen=n=>Number(n||0).toLocaleString('ja-JP')+UN();
 const rnd=(a,b)=>a+Math.random()*(b-a), z5=()=>Array(N).fill(0);
 const store={get(k){try{return JSON.parse(localStorage.getItem('otd_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('otd_'+k,JSON.stringify(v))}catch(e){}}};
 let cid=store.get('cid');if(!cid){cid=Math.random().toString(36).slice(2,12);store.set('cid',cid)}
@@ -487,26 +490,26 @@ let wasOn=false,bs='';
 /* ---------- 画面の文字とボタン ---------- */
 let lastU='',lastC='',armed=0;
 let sure=-1;
-function last(){const g=S.g,e=$('last');if(!e)return;e.hidden=!(g&&g.done.length&&T&&!T.demo);if(!e.hidden){const o=IX().filter(i=>g.sc[i]||S.pl[i]).sort((a,b)=>g.sc[b]-g.sc[a]);e.innerHTML='<p>これまでの金額（'+g.done.length+'ゲーム）</p>'+o.map(i=>`<p>${esc(nm(i))}　${yen(g.sc[i])}</p>`).join('')}}
+function last(){const g=S.g,e=$('last');if(!e)return;e.hidden=!(g&&g.done.length&&T&&!T.demo);if(!e.hidden){const o=IX().filter(i=>g.sc[i]||S.pl[i]).sort((a,b)=>g.sc[b]-g.sc[a]);e.innerHTML='<p>これまでの'+(PT?'ポイント':'金額')+'（'+g.done.length+'ゲーム）</p>'+o.map(i=>`<p>${esc(nm(i))}　${yen(g.sc[i])}</p>`).join('')}}
 function chips(){const g=S.g;if(!g)return;const f=F(),live=g.ph==='play'&&f;
-  const h=IX().map(i=>`<div class="chip${i===me?' me':''}${seated(i)||g.bots?'':' off'}" style="border-color:${COL[i]}"><span>${esc(S.pl[i]||g.bots?nm(i):'空席')}</span><b>${live&&g.act[i]?(f.q?.pg&&!f.q.over?f.q.pg[i]+'/'+f.q.mx:fmt(g.k,f.pt[i])):g.sc[i].toLocaleString()+'<small>円</small>'}</b></div>`).join('');
+  const h=IX().map(i=>`<div class="chip${i===me?' me':''}${seated(i)||g.bots?'':' off'}" style="border-color:${COL[i]}"><span>${esc(S.pl[i]||g.bots?nm(i):'空席')}</span><b>${live&&g.act[i]?(f.q?.pg&&!f.q.over?f.q.pg[i]+'/'+f.q.mx:fmt(g.k,f.pt[i])):g.sc[i].toLocaleString()+`<small>${UN()}</small>`}</b></div>`).join('');
   if(h!==lastC){lastC=h;$('bar').innerHTML=h;$('bar').hidden=g.ph==='fin'}else $('bar').hidden=g.ph==='fin'}
 const li=(i,v,top)=>`<div class="li${top?' top':''}">${face(COL[i])}<span>${esc(nm(i))}</span><b>${v}</b></div>`;
 function ui(){
   if($('app').hidden||!T)return;chips();const g=S.g;let h='';
   if(!g)h='<div class="card"><h2>準備中…</h2><p>数秒お待ちください。</p></div>';
-  else if(!isHost&&!S.host&&!T.demo)h='<div class="card"><h2>司会を交代しています…</h2><p>数秒お待ちください。金額はそのまま残ります。</p></div>';
+  else if(!isHost&&!S.host&&!T.demo)h='<div class="card"><h2>司会を交代しています…</h2><p>数秒お待ちください。記録はそのまま残ります。</p></div>';
   else if(g.ph==='lobby'){
     const n=IX().filter(seated).length,all=ORDER.every(k=>g.done.includes(k));
     h=`<div class="card menu"><h2>${all?'全ゲーム終了！':g.done.length?'つぎの勝負':'対戦メニュー'}</h2>`;
-    if(isHost){h+=`<p class="note">${T.demo?'お試しモード：相手はコンピューター':`参加中 <b>${n}人</b> / ${N}人`}　下ほど高額</p>`;
+    if(isHost){h+=`<p class="note">${T.demo?'お試しモード：相手はコンピューター':`参加中 <b>${n}人</b> / ${N}人`}　${PT?'下ほど高ポイント':'下ほど高額'}</p>`;
       if(g.done.length)h+=`<button data-a="fin" ${all?'':'class="sub"'}>${all?'最終結果を発表':'ここまでで結果発表'}</button>`;
-      const nx=ORDER.find(k=>!g.done.includes(k));h+=ORDER.map((k,j)=>{const x=GAMES[k];return `<div class="gm"><span>${j+1}. ${x.n}<br><span class="note">${x.g}　${PZ(k).map(v=>v.toLocaleString()).join(' / ')}円</span></span><button class="sub" data-a="prac" data-k="${k}" ${n||g.bots?'':'disabled'}>練習</button><button class="${k===nx?'':'sub'}" data-a="start" data-k="${k}" ${(n&&!g.done.includes(k)&&(!g.bots||cpuOK()))?'':'disabled'}>${g.done.includes(k)?'済み':sure===k?n+'人で開始':'本番'}</button></div>`}).join('');
+      const nx=ORDER.find(k=>!g.done.includes(k));h+=ORDER.map((k,j)=>{const x=GAMES[k];return `<div class="gm"><span>${j+1}. ${x.n}<br><span class="note">${x.g}　${PZ(k).map(v=>v.toLocaleString()).join(' / ')}${UN()}</span></span><button class="sub" data-a="prac" data-k="${k}" ${n||g.bots?'':'disabled'}>練習</button><button class="${k===nx?'':'sub'}" data-a="start" data-k="${k}" ${(n&&!g.done.includes(k)&&(!g.bots||cpuOK()))?'':'disabled'}>${g.done.includes(k)?'済み':sure===k?n+'人で開始':'本番'}</button></div>`}).join('');
       if(!T.demo&&!all)h+=`<label class="tg"><input type="checkbox" id="cBot" data-a="bots" ${g.bots?'checked':''}><span>空席にコンピューターを入れる${cpuOK()?'':'（練習だけ）'}</span></label>`;
-      h+=T.demo?'<button class="sub" data-a="quit">お試しをやめる</button>':`${all?'':'<p class="note">この画面は終わるまで閉じないでください</p>'}<button class="sub" data-a="reset">${armed?'本当に全部消す（もう一度押す）':'金額と参加者をリセット'}</button>`;
+      h+=T.demo?'<button class="sub" data-a="quit">お試しをやめる</button>':`${all?'':'<p class="note">この画面は終わるまで閉じないでください</p>'}<button class="sub" data-a="reset">${armed?'本当に全部消す（もう一度押す）':PT?'ポイントと参加者をリセット':'金額と参加者をリセット'}</button>`;
     }else h+='<p>'+(S.host&&S.host.i>=0?esc(nm(S.host.i))+'さんがゲームを始めます。':'司会がゲームを始めます。')+'<br>参加中 '+n+'人 / '+N+'人</p>'+(me>=0?`<div class="list">${li(me,'あなた')}</div>`:'');
     h+='</div>'}
-  else if(g.ph==='play'&&now()<g.t0){const x=GAMES[g.k];h=`<div class="card"><h2>${x.n}</h2><p>${g.prac?'練習（お金は動きません）':'本番　'+PTXT(g.k)}</p><p>${x.r.replace('1〜5',`1〜${CARDS()}`)}</p><p><b>${x.c}</b></p><div class="big cnt" id="cd"></div></div>`}
+  else if(g.ph==='play'&&now()<g.t0){const x=GAMES[g.k];h=`<div class="card"><h2>${x.n}</h2><p>${g.prac?PT?'練習（ポイントは入りません）':'練習（お金は動きません）':'本番　'+PTXT(g.k)}</p><p>${x.r.replace('1〜5',`1〜${CARDS()}`)}</p><p><b>${x.c}</b></p><div class="big cnt" id="cd"></div></div>`}
   else if(g.ph==='play'){const f=F(),q=f?.q,ty=TY();
     if(q&&q.over){const o=IX().filter(i=>g.act[i]).sort((a,b)=>q.add[b]-q.add[a]);
       h=`<div class="card"><p class="note">${q.r} / ${q.of}回戦</p><h2>${esc(q.title)}</h2>${q.ans!=null?`<p>正解は <b class="qs">${esc(q.ans)}</b></p>`:''}${q.sub?`<p>${esc(q.sub)}</p>`:''}<div class="list">${o.map(i=>li(i,`<small>${esc(q.vals[i])}</small>　${q.add[i]?'+'+q.add[i]:0}点`,q.add[i]&&q.add[i]===q.add[o[0]])).join('')}</div></div>`}
@@ -520,7 +523,7 @@ function ui(){
   else if(g.ph==='res'){
     h=`<div class="card"><h2>${GAMES[g.k].n}${g.prac?'（練習）':''}</h2><div class="list">${g.ord.map((i,j)=>li(i,`<small>${fmt(g.k,g.pt[i])}　</small>${g.prac?(j+1)+'位':'+'+yen(g.gain[i])}`,j===0)).join('')}</div><p class="note">同点のときは速さなどで決め、それも同じなら抽選です</p>${isHost?'<button data-a="lobby">メニューにもどる</button>':'<p>'+(S.host&&S.host.i>=0?esc(nm(S.host.i))+'さん':'司会')+'が次へ進めます。</p>'}</div>`}
   else if(g.ph==='fin'){const o=IX().filter(i=>S.pl[i]||T.demo||g.bots||g.sc[i]).sort((a,b)=>g.sc[b]-g.sc[a]),v=i=>g.sc[i],sum=o.reduce((a,i)=>a+v(i),0);
-    h=`<div class="card"><h2>お年玉 結果発表</h2><div class="list">${o.map((i,j)=>li(i,yen(v(i)),j===0)).join('')}</div><p>合計 ${yen(sum)}（${g.done.length}ゲーム）</p>${isHost?'<p>この画面を写真に撮っておこう！</p>'+'<button data-a="lobby">メニューにもどる</button>':'<p>この画面を写真に撮っておこう！</p>'}</div>`}
+    h=`<div class="card"><h2>${PT?'':'お年玉 '}結果発表</h2><div class="list">${o.map((i,j)=>li(i,yen(v(i)),j===0)).join('')}</div><p>${PT?g.done.length+'ゲームの合計':'合計 '+yen(sum)+'（'+g.done.length+'ゲーム）'}</p>${isHost?'<p>この画面を写真に撮っておこう！</p>'+'<button data-a="lobby">メニューにもどる</button>':'<p>この画面を写真に撮っておこう！</p>'}</div>`}
   if(h!==lastU){lastU=h;$('ui').innerHTML=h}
 }
 $('ui').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-q]');if(b&&!b.disabled){e.preventDefault();choose(+b.dataset.q)}});
@@ -559,7 +562,7 @@ $('seats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   me=i;store.set('name',n);T.set('pl/'+i,{cid,name:n.slice(0,6)});present();enter()});
 $('bHost').addEventListener('click',()=>{if(!conn||!S.ready)return say('接続中です。少し待ってからもう一度押してください。');if(S.g?.ph==='play')return say('いまゲーム中です。終わってから押してください。');T.set('host',{sid,i:-1});T.bye('host');isHost=true;enter();hostBoot()});
 $('bDemo').addEventListener('click',()=>{if(T&&!T.demo){location.hash='demo';location.reload();return}demo()});
-function demo(){T=memT();me=0;isHost=true;for(let i=0;i<N;i++)T.set('pl/'+i,{cid:i?'bot':cid,name:i?['','アオ','キイ','ミド','ムラ'][i]:'あなた'});wire();enter();hostBoot()}
+function demo(){setRoom({n:5,total:20000});T=memT();me=0;isHost=true;for(let i=0;i<N;i++)T.set('pl/'+i,{cid:i?'bot':cid,name:i?['','アオ','キイ','ミド','ムラ'][i]:'あなた'});wire();enter();hostBoot()}
 setRoom({n:5,total:20000});
 requestAnimationFrame(draw);
 if(location.hash==='#demo'){history.replaceState(null,'',location.pathname);demo()}
@@ -572,24 +575,26 @@ async function openRoom(q){
   let c;try{c=await t.get('cfg')}catch(e){return say('この部屋に入れません。部屋番号を確認してください。')}
   if(!c&&q==='otoshidama2027')c={n:5,total:20000};
   if(!c){$('home').hidden=false;return say('部屋 '+q+' は見つかりませんでした。')}
-  setRoom(c);T=t;$('rt').textContent=(q==='otoshidama2027'?'わが家の部屋':'部屋番号 '+q)+'　'+N+'人・総額'+yen(TOTAL);
-  const u=location.origin+location.pathname+'?r='+q;$('line').href='https://line.me/R/share?text='+encodeURIComponent('お年玉争奪戦！ ここから参加してね\n'+u);
+  setRoom(c);T=t;$('rt').textContent=(q==='otoshidama2027'?'わが家の部屋':'部屋番号 '+q)+'　'+N+'人・'+(PT?'ポイント戦':'総額'+yen(TOTAL));
+  if(PT){$('ttl').textContent=document.title='ひつじポイント争奪戦';$('lead').innerHTML='瞬発・頭脳・判断の7番勝負。<br>後のゲームほど高ポイント、最後まで逆転あり！'}
+  const u=location.origin+location.pathname+'?r='+q;$('line').href='https://line.me/R/share?text='+encodeURIComponent((PT?'ひつじポイント争奪戦！ ':'お年玉争奪戦！ ')+'ここから参加してね\n'+u);
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(u);$('cp').textContent='コピーしました'}catch(e){say(u)}};
   $('online').hidden=$('inv').hidden=$('bHost').hidden=false;$('name').value=store.get('name')||'';if(/[?&]new=1/.test(location.search)){$('online').before($('inv'));history.replaceState(null,'',location.pathname+'?r='+q)} // 作った人には招待を先に見せる
   let first=true;wire();T.onConn(c=>{if(c&&first){first=false;say('')}})
 }
 /* 部屋を作る */
-let mkN=5;const QT=[5000,10000,20000,30000];
+let mkN=5,mkP=false;const QT=[5000,10000,20000,30000];
 function mkUI(){$('ns').innerHTML=[2,3,4,5,6,7,8].map(n=>`<button type="button" data-n="${n}" class="${n===mkN?'on':''}">${n}</button>`).join('');const v=+$('tot').value;
+  $('ms').innerHTML=[['お年玉（お金）',0],['ポイント戦',1]].map(([x,p])=>`<button type="button" data-p="${p}" class="${!!p===mkP?'on':''}">${x}</button>`).join('');$('yb').hidden=$('cau').hidden=mkP;
   $('qs').innerHTML=QT.map(n=>`<button type="button" data-t="${n}" class="${n===v?'on':''}">${n.toLocaleString()}</button>`).join('');
-  if(v>=1000&&v<=1000000){setRoom({n:mkN,total:v});const k=Object.keys(PRIZE);$('pv').textContent=`最初のゲームは${PTXT(ORDER[0])}、最後のゲームは${PTXT(ORDER[ORDER.length-1])}`}else $('pv').textContent='総額は1,000円から100万円までです。'}
+  if(mkP||v>=1000&&v<=1000000){setRoom({n:mkN,total:mkP?20000:v,pt:mkP});const k=Object.keys(PRIZE);$('pv').textContent=`最初のゲームは${PTXT(ORDER[0])}、最後のゲームは${PTXT(ORDER[ORDER.length-1])}`}else $('pv').textContent='総額は1,000円から100万円までです。'}
 $('bMake').onclick=()=>{$('mk').hidden=!$('mk').hidden;mkUI()};
-$('mk').addEventListener('click',e=>{const b=e.target.closest('button[type=button]');if(!b)return;if(b.dataset.n)mkN=+b.dataset.n;else $('tot').value=b.dataset.t;mkUI()});
+$('mk').addEventListener('click',e=>{const b=e.target.closest('button[type=button]');if(!b)return;if(b.dataset.p)mkP=b.dataset.p==='1';else if(b.dataset.n)mkN=+b.dataset.n;else $('tot').value=b.dataset.t;mkUI()});
 $('tot').addEventListener('input',mkUI);
-$('mk').addEventListener('submit',async e=>{e.preventDefault();const total=Math.round(+$('tot').value/10)*10;if(!(total>=1000&&total<=1000000))return mkUI();
+$('mk').addEventListener('submit',async e=>{e.preventDefault();const total=mkP?20000:Math.round(+$('tot').value/10)*10;if(!(total>=1000&&total<=1000000))return mkUI();
   const b=e.submitter||$('mk').lastElementChild;b.disabled=true;say('部屋を作っています…');
   try{await loadFB();for(let k=0;k<8;k++){const q=String(ri(100000,999999)),t=await fbT(q),c=await t.get('cfg');if(c&&Date.now()-c.at<30*864e5)continue; // 30日以内に使われた番号は避ける
-      await t.make({n:mkN,total,at:Date.now()});location.href=location.pathname+'?r='+q+'&new=1';return}say('空いている番号が見つかりませんでした。もう一度押してください。')}
+      await t.make({n:mkN,total,pt:mkP?1:0,at:Date.now()});location.href=location.pathname+'?r='+q+'&new=1';return}say('空いている番号が見つかりませんでした。もう一度押してください。')}
   catch(e){say('部屋を作れませんでした。通信かデータベースの設定を確認してください。')}b.disabled=false});
 $('go').addEventListener('submit',e=>{e.preventDefault();const q=$('rn').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();if(/^[0-9]{6}$/.test(q))location.href=location.pathname+'?r='+q;else say('部屋番号は6けたの数字です。')});
 }
