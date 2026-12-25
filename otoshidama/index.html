@@ -43,7 +43,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 <section id="join"><div>
   <svg id="hero" viewBox="0 0 520 190" aria-hidden="true"></svg>
   <h1>お年玉争奪戦</h1>
-  <p id="lead">瞬発・頭脳・判断の8番勝負。<br>だんだん賞金が上がり、最後まで逆転あり！</p>
+  <p id="lead">瞬発・頭脳・判断の7番勝負。<br>だんだん賞金が上がり、最後まで逆転あり！</p>
   <div id="online" style="display:grid;gap:12px" hidden>
     <input id="name" maxlength="6" placeholder="よび名（6文字まで）" aria-label="よび名" autocomplete="off">
     <p>自分のひつじを選ぶと参加します。<br>最初に入った人が司会も兼ねます。</p>
@@ -55,7 +55,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
     <button id="bMake">部屋を作る</button>
     <form id="mk" hidden>
       <div class="fl">人数</div><div id="ns"></div>
-      <label class="fl" for="tot">お年玉の総額（8ゲームの合計）</label>
+      <label class="fl" for="tot">お年玉の総額（7ゲームの合計）</label>
       <div class="money"><input id="tot" type="number" inputmode="numeric" min="1000" max="1000000" step="100" value="20000"><span>円</span></div>
       <div id="qs"></div><p id="pv"></p>
       <button>この内容で部屋を作る</button>
@@ -95,7 +95,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 .tg input{width:24px;height:24px;flex:none;accent-color:var(--red)}
 .note{font-size:14px;color:#6b4a40}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:8px}.op button{font-size:20px;min-height:56px;padding:6px}
-.op.five{grid-template-columns:repeat(5,minmax(0,1fr))}.op.five button{padding:0;font-size:26px;min-height:64px}.op .red{background:#d9261c;color:#fff}.op .blue{background:#1f5fc4;color:#fff}.op.jk{grid-template-columns:repeat(3,minmax(0,1fr))}.op.jk button{font-size:18px;min-height:96px}.op.jk i,.hand{font-style:normal;font-size:44px;display:block;line-height:1.2}.hand{font-size:92px}.rule{font-size:40px}.op button.hit{opacity:.18}
+.op.five{grid-template-columns:repeat(5,minmax(0,1fr))}.op.five button{padding:0;font-size:26px;min-height:64px}.op .red{background:#d9261c;color:#fff}.op .blue{background:#1f5fc4;color:#fff}.op.jk{grid-template-columns:repeat(3,minmax(0,1fr))}.op.jk button{font-size:18px;min-height:96px}.op.jk i,.hand{font-style:normal;font-size:44px;display:block;line-height:1.2}.hand{font-size:92px}.rule{font-size:40px}.op.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.op.six button{padding:0;font-size:22px;min-height:46px}.op button.hit{opacity:.18}
 .li small{font-weight:500;font-size:14px}
 .op.cells{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.op.cells button{padding:0;min-height:44px;font-size:22px}
 .op button.ok{background:#17935a;color:#fff;opacity:1}.op button.my{outline:4px solid var(--red)}
@@ -103,7 +103,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 .flock svg{display:block;width:34px;height:34px;margin:auto}.who{display:inline-block;width:36px;height:36px;vertical-align:middle}.who svg{display:block;width:36px;height:36px}
 .op.four{grid-template-columns:repeat(4,minmax(0,1fr))}#ui,.card{touch-action:pan-y}
 @media(max-height:760px){.menu{gap:5px}.menu .gm button{min-height:40px;padding:4px 11px}.menu .gm .note{font-size:13px}.menu .tg{min-height:40px;font-size:15px}.menu>button{min-height:44px;padding:6px}.card{padding:12px;gap:7px;border-radius:16px}.card h2{font-size:24px}#ui{padding:6px}.li{padding:2px 8px}.li svg{width:28px;height:28px}.cnt{font-size:52px}
- .qs{font-size:17px;line-height:1.35}.qb{font-size:27px}.flock svg{width:30px;height:30px}.op button{min-height:48px}.op.cells button{min-height:44px;font-size:20px}.op.five button{min-height:56px;font-size:23px}.op.jk button{min-height:80px}.hand{font-size:66px}.rule{font-size:32px}}
+ .qs{font-size:17px;line-height:1.35}.qb{font-size:27px}.flock svg{width:30px;height:30px}.op button{min-height:48px}.op.cells button{min-height:44px;font-size:20px}.op.five button{min-height:56px;font-size:23px}.op.six button{min-height:42px;font-size:20px}.op.jk button{min-height:80px}.hand{font-size:66px}.rule{font-size:32px}}
 #net{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:4px}
 </style>
 <main id="app" hidden>
@@ -122,8 +122,8 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
 const DB_URL = "https://otoshidama-807e2-default-rtdb.asia-southeast1.firebasedatabase.app";              // Firebase Realtime Database のURL（https://〜 を " " の中に貼る）
 
 // 遊ぶ順番と賞金 [1位, 2位, 3位]。総額2万円・4人以上のときの表。ほかの総額と人数は、この比率から計算する
-const BASE   = {quick:[600,300,100], jk:[800,400,100], touch:[1000,500,200], brain:[1200,600,200],
-                flag:[1500,700,300], bal:[1800,900,300], stop:[2000,1000,500], card:[3000,1500,500]};
+const BASE   = {quick:[700,300,200], jk:[900,400,200], touch:[1200,600,200], brain:[1500,700,300],
+                flag:[1800,900,300], stop:[2400,1200,400], card:[3500,1700,600]}; // 風船割り(bal)は休止中。戻すときはここに足して総額を2万円に合わせる
 /* ==================================================== */
 </script>
 <script>
@@ -134,15 +134,15 @@ const COL=['#e5352b','#2a6fdb','#f2b705','#17935a','#8a4bd0','#e85a9b','#14a3a8'
 const GAMES=[
  {t:'bal',n:'風船割りバトル',g:'瞬発',r:'ほかの人の背中の風船にぶつかって割ると1点。最後まで守れば1点。3回戦。アイテムは 速＝加速、盾＝1回防ぐ、風＝割れた風船が復活、止＝ほかの全員を止める。',c:'画面をドラッグで移動、ボタンでダッシュ'},
  {t:'quick',n:'早押し勝負',g:'瞬発',r:'本物は「押せ！」だけ。「押すな」「押す？」「挿せ」などのにせものを押すと0点。背景の色や音では見分けられません。8回戦。',c:'画面のどこでもタップ'},
- {t:'flag',n:'赤上げて白上げて',g:'判断',r:'指示どおりに旗を動かそう。「上げないで」「入れかえて」や3つ続きも。文字の色にだまされないで。全30回。',c:'左半分で赤、右半分で白の旗が上下'},
- {t:'touch',n:'赤青数字タッチ',g:'頭脳',r:'赤1→青1→赤2→青2…と、赤と青を交互に10まで押す。次の番号は表示されません。3人ゴールで終了、3回戦。',c:'赤1からスタート'},
- {t:'jk',n:'後出しじゃんけん',g:'判断',r:'出てきた手に「勝て」「負けろ」「あいこ」の指示どおりに後出し。20問を早く解いた人ほど高得点。3回戦。',c:'グー・チョキ・パーをタップ'},
- {t:'brain',n:'ひらめき早解き',g:'頭脳',r:'計算・規則・数える・仲間はずれ・推理など全8問。早く正解した人ほど高得点。まちがえると0点。',c:'答えをタップ'},
+ {t:'flag',n:'赤上げて白上げて',g:'判断',r:'指示どおりに旗を動かそう。「上げないで」「入れかえて」や3つ続きも。文字の色にだまされないで。全20回。',c:'左半分で赤、右半分で白の旗が上下'},
+ {t:'touch',n:'赤青数字タッチ',g:'頭脳',r:'赤1→青1→赤2→青2…と、赤と青を交互に押す。1回戦は10まで、2回戦は20まで。次の番号は表示されません。3人ゴールで終了。',c:'赤1からスタート'},
+ {t:'jk',n:'後出しじゃんけん',g:'判断',r:'出てきた手に「勝て」「負けろ」「あいこ」の指示どおりに後出し。8問を早く解いた人ほど高得点。3回戦。',c:'グー・チョキ・パーをタップ'},
+ {t:'brain',n:'ひらめき早解き',g:'頭脳',r:'計算・規則・数える・仲間はずれ・推理から4問。早く正解した人ほど高得点。まちがえると0点。',c:'答えをタップ'},
  {t:'card',n:'かぶったらアウト',g:'判断',r:'1〜5のカードを1枚えらぶ。だれともかぶらなければ、その数字が点数に。かぶったら0点。7回戦。',c:'カードをタップ'},
- {t:'stop',n:'ぴったりストップ',g:'瞬発',r:'「8秒で止めて」のように出るお題の時間ぴったりを狙って押す。時計は2秒で消えます。近い人ほど高得点。6回戦。',c:'ここだと思ったらタップ'}];
-const NG=GAMES.length, TY=()=>S.g&&S.g.k>=0?GAMES[S.g.k].t:'', mv=k=>k===0; // mv=動き回るゲーム
+ {t:'stop',n:'ぴったりストップ',g:'瞬発',r:'「8秒で止めて」のように出るお題の時間ぴったりを狙って押す。短い時間も長い時間も出て、時計は途中で消えます。近い人ほど高得点。6回戦。',c:'ここだと思ったらタップ'}];
+const TY=()=>S.g&&S.g.k>=0?GAMES[S.g.k].t:'', mv=k=>k===0; // mv=動き回るゲーム
 // 回戦数 [本番, 練習]。全部で約30分になるように調整
-const RD={bal:[3,1],quick:[8,3],flag:[30,12],touch:[3,1],jk:[3,1],brain:[8,3],card:[7,2],stop:[6,2]}, RT=g=>RD[GAMES[g.k].t][g.prac?1:0];
+const RD={bal:[3,1],quick:[8,3],flag:[20,10],touch:[2,1],jk:[3,1],brain:[4,3],card:[7,2],stop:[6,2]}, RT=g=>RD[GAMES[g.k].t][g.prac?1:0];
 const HD=[['グー','✊'],['チョキ','✌️'],['パー','✋']];
 let PRIZE=BASE;
 function setRoom(c){N=Math.max(2,Math.min(8,c.n|0));TOTAL=Math.max(1000,Math.min(1000000,c.total|0));
@@ -308,11 +308,11 @@ function tFlag(g,f,t){
   const e=C[C.length-1];if(t>e.t+e.d+1600)finish()
 }
 function tTouch(g,f,t){const jk=TY()==='jk'; // 赤青数字タッチと後出しじゃんけん：20個を先に終えた順
-  const q=rounds(f,t,RT(g),()=>{for(const b in HO.bots)HO.bots[b].next=t+rnd(3500,4500);const x={go:Math.round(t+2500),pg:z5(),pm:z5()};
-    if(jk){let h=ri(0,2);x.jk=Array.from({length:20},(_,i)=>[h=(h+ri(1,2))%3,i<3?0:ri(0,2)])}else x.nums=shuf(Array.from({length:20},(_,i)=>i+1));return x});if(!q)return;
-  for(const b in HO.bots){const B=HO.bots[b];if(t>B.next&&q.pg[b]<20){B.next=t+(jk?rnd(900,2300):rnd(900,2600));q.pg[b]++;q.pm[b]=Math.round(t-q.go);HO.dirty=true}}
-  const A=IX().filter(i=>g.act[i]);if(!HO.Q.end&&A.filter(i=>q.pg[i]>=20).length>=Math.min(3,A.length))HO.Q.end=t+1000;
-  if(HO.Q.end&&t>HO.Q.end||t>q.go+90000)award(g,f,t,A.filter(i=>q.pg[i]).sort((a,b)=>q.pg[b]-q.pg[a]||q.pm[a]-q.pm[b]),q.pg.map((n,i)=>n>=20?sec(q.pm[i]):n+'/20'),q.pg.map((n,i)=>n>=20?q.pm[i]:90000+(20-n)*1000),5000)
+  const q=rounds(f,t,RT(g),()=>{for(const b in HO.bots)HO.bots[b].next=t+rnd(3500,4500);const mx=jk?8:HO.F.q?40:20,x={mx,go:Math.round(t+2500),pg:z5(),pm:z5()};
+    if(jk){let h=ri(0,2);x.jk=Array.from({length:mx},(_,i)=>[h=(h+ri(1,2))%3,i<1?0:ri(0,2)])}else x.nums=shuf(Array.from({length:mx},(_,i)=>i+1));return x});if(!q)return;
+  for(const b in HO.bots){const B=HO.bots[b];if(t>B.next&&q.pg[b]<q.mx){B.next=t+(jk?rnd(900,2300):rnd(900,2600));q.pg[b]++;q.pm[b]=Math.round(t-q.go);HO.dirty=true}}
+  const A=IX().filter(i=>g.act[i]);if(!HO.Q.end&&A.filter(i=>q.pg[i]>=q.mx).length>=Math.min(3,A.length))HO.Q.end=t+1000;
+  if(HO.Q.end&&t>HO.Q.end||t>q.go+120000)award(g,f,t,A.filter(i=>q.pg[i]).sort((a,b)=>q.pg[b]-q.pg[a]||q.pm[a]-q.pm[b]),q.pg.map((n,i)=>n>=q.mx?sec(q.pm[i]):n+'/'+q.mx),q.pg.map((n,i)=>n>=q.mx?q.pm[i]:120000+(q.mx-n)*1000),5000)
 }
 function tCard(g,f,t){
   const q=rounds(f,t,RT(g),()=>{for(const b in HO.bots){HO.bots[b].m=rnd(1500,6000)}return{go:Math.round(t+1800),end:Math.round(t+11800)}});if(!q)return;
@@ -340,7 +340,7 @@ function tBrain(g,f,t){
     q.ans=q.cell?q.op[HO.ans]:q.op[HO.ans];award(g,f,t,ok,z5().map((_,i)=>!R[i]?'時間切れ':R[i].v===HO.ans?sec(R[i].ms):'不正解'),z5().map((_,i)=>R[i]&&R[i].v===HO.ans?R[i].ms:30000),5500)}
 }
 function tStop(g,f,t){
-  if(!HO.tg||HO.tgi!==f.id){HO.tgi=f.id;HO.tg=shuf([5,6,7,8,9,10,11]).slice(0,7)}
+  if(!HO.tg||HO.tgi!==f.id){HO.tgi=f.id;HO.tg=shuf([...shuf([3,4,5]).slice(0,2),...shuf([6,7,8,9]).slice(0,2),...shuf([10,11,12,13,14,15]).slice(0,2)])}
   const q=rounds(f,t,RT(g),r=>{const tg=HO.tg[r-1];for(const b in HO.bots)HO.bots[b].m=tg*1000+rnd(-900,900);return{go:Math.round(t+3500),tg}});if(!q)return;
   const el=t-q.go,R=HO.Q.res;for(const b in HO.bots)if(!R[b]&&el>HO.bots[b].m)R[b]={ms:HO.bots[b].m};
   if(el>q.tg*1000+5000||g.act.every((x,i)=>!x||R[i])){const gap=i=>Math.abs(R[i].ms-q.tg*1000),ok=Object.keys(R).map(Number).sort((a,b)=>gap(a)-gap(b));
@@ -357,7 +357,7 @@ function moveBots(g,f,t,dt){
 function onEv(e){
   const g=S.g,f=HO.F;if(!isHost||!e||!g||g.ph!=='play'||e.g!==g.id||!f||!g.act[e.i])return;const q=f.q,ty=TY();if(!q||e.key!==q.key)return;
   if(ty==='flag'){const k=e.i+'-'+e.j;if(HO.Q.seen[k])return;HO.Q.seen[k]=1;if(e.ok)f.pt[e.i]++;f.tb[e.i]+=e.ms;HO.dirty=true}
-  else if(ty==='touch'||ty==='jk'){if(!q.over&&e.n>q.pg[e.i]&&e.n<=20){q.pg[e.i]=e.n;q.pm[e.i]=e.ms;HO.dirty=true;if(e.n===20)log(`${nm(e.i)}がゴール！`,'win',e.i)}}
+  else if(ty==='touch'||ty==='jk'){if(!q.over&&e.n>q.pg[e.i]&&e.n<=q.mx){q.pg[e.i]=e.n;q.pm[e.i]=e.ms;HO.dirty=true;if(e.n===q.mx)log(`${nm(e.i)}がゴール！`,'win',e.i)}}
   else if(!q.over&&!HO.Q.res[e.i])HO.Q.res[e.i]={v:e.v,ms:e.ms};
 }
 
@@ -391,8 +391,8 @@ function flagTick(t){const q=F()?.q;if(!q||!q.c||!playing())return;const c=q.c[M
 function speak(s){try{const u=new SpeechSynthesisUtterance(s);u.lang='ja-JP';u.rate=1.6;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function choose(v){const q=F()?.q,t=now();if(!playing()||!q)return;
   if(q.pg&&(q.over||t<q.go||M.goK!==q.key))return;
-  if(TY()==='touch'){if(t<M.shk||M.n>=20)return;if(q.nums[v]===M.n+1){M.n++;snd(500+M.n*40,500+M.n*40,.06,'triangle',.1);send({key:q.key,n:M.n,ms:Math.round(t-q.go)})}else if(q.nums[v]>M.n){M.shk=t+600;SE.bad()}ui();return}
-  if(TY()==='jk'){if(t<M.shk||M.n>=20||t<q.go)return;const[h,ru]=q.jk[M.n];if(v===(ru===0?(h+2)%3:ru===1?(h+1)%3:h)){M.n++;snd(500+M.n*40,500+M.n*40,.06,'triangle',.1);send({key:q.key,n:M.n,ms:Math.round(t-q.go)})}else{M.shk=t+1000;SE.bad()}ui();return}
+  if(TY()==='touch'){if(t<M.shk||M.n>=q.mx)return;if(q.nums[v]===M.n+1){M.n++;snd(500+M.n*25,500+M.n*25,.06,'triangle',.1);send({key:q.key,n:M.n,ms:Math.round(t-q.go)})}else if(q.nums[v]>M.n){M.shk=t+600;SE.bad()}ui();return}
+  if(TY()==='jk'){if(t<M.shk||M.n>=q.mx||t<q.go)return;const[h,ru]=q.jk[M.n];if(v===(ru===0?(h+2)%3:ru===1?(h+1)%3:h)){M.n++;snd(500+M.n*25,500+M.n*25,.06,'triangle',.1);send({key:q.key,n:M.n,ms:Math.round(t-q.go)})}else{M.shk=t+1000;SE.bad()}ui();return}
   if(q.over||t<q.go||M.pr===q.key||t>q.end)return;M.pr=q.key;M.op=v;SE.tick();send({key:q.key,v,ms:Math.round(M.goK===q.key?performance.now()-M.goP:t-q.go)});ui()}
 function drive(t,dt){const g=S.g,f=F();if(!playing()||!mv(g.k)||!f)return;
   let x=0,y=0;if(stick&&Math.hypot(stick.dx,stick.dy)>7){x=stick.dx;y=stick.dy}
@@ -466,7 +466,7 @@ function draw(){
         if(q&&on&&!q.over){nh=q.r+' / '+q.of+'回戦';if(t>=q.go&&M.goK!==q.key){M.goK=q.key;M.goP=pn;SE.go()}
           const el=M.goK===q.key?(pn-M.goP)/1000:-1,mine=M.pr===q.key;txt(q.tg+'秒で止めて！',400,150,80,'#f5c542',null,DG);
           circ(400,500,235,'#fff8ec');circ(400,500,212,'#2b1512');for(let j=0;j<12;j++){const a=j/12*6.283;circ(400+Math.cos(a)*190,500+Math.sin(a)*190,6,'#fff8ec')}
-          txt(el<0?'よーい':el<2?el.toFixed(2):'？？',400,500,el<0?80:120,'#fff',null);txt(me<0?'だれが一番近い？':mine?'押した！ 結果を待とう':el<0?'心の中で数えよう':'ここだ！でタップ',400,860,54,mine?'#f5c542':'#fff',null)}}
+          txt(el<0?'よーい':el<Math.min(2,q.tg*.4)?el.toFixed(2):'？？',400,500,el<0?80:120,'#fff',null);txt(me<0?'だれが一番近い？':mine?'押した！ 結果を待とう':el<0?'心の中で数えよう':'ここだ！でタップ',400,860,54,mine?'#f5c542':'#fff',null)}}
       else{let bg='#2b1512',a='よーい…',b='',z=110;
         if(q&&on&&!q.over){nh=q.r+' / '+q.of+'回戦';
           if(M.pr===q.key){bg='#444';a=M.ms<0?'お手つき！':(M.ms/1000).toFixed(3)+'秒';b='ほかの人を待っています'}
@@ -489,7 +489,7 @@ let lastU='',lastC='',armed=0;
 let sure=-1;
 function last(){const g=S.g,e=$('last');if(!e)return;e.hidden=!(g&&g.done.length&&T&&!T.demo);if(!e.hidden){const o=IX().filter(i=>g.sc[i]||S.pl[i]).sort((a,b)=>g.sc[b]-g.sc[a]);e.innerHTML='<p>これまでの金額（'+g.done.length+'ゲーム）</p>'+o.map(i=>`<p>${esc(nm(i))}　${yen(g.sc[i])}</p>`).join('')}}
 function chips(){const g=S.g;if(!g)return;const f=F(),live=g.ph==='play'&&f;
-  const h=IX().map(i=>`<div class="chip${i===me?' me':''}${seated(i)||g.bots?'':' off'}" style="border-color:${COL[i]}"><span>${esc(S.pl[i]||g.bots?nm(i):'空席')}</span><b>${live&&g.act[i]?(f.q?.pg&&!f.q.over?f.q.pg[i]+'/20':fmt(g.k,f.pt[i])):g.sc[i].toLocaleString()+'<small>円</small>'}</b></div>`).join('');
+  const h=IX().map(i=>`<div class="chip${i===me?' me':''}${seated(i)||g.bots?'':' off'}" style="border-color:${COL[i]}"><span>${esc(S.pl[i]||g.bots?nm(i):'空席')}</span><b>${live&&g.act[i]?(f.q?.pg&&!f.q.over?f.q.pg[i]+'/'+f.q.mx:fmt(g.k,f.pt[i])):g.sc[i].toLocaleString()+'<small>円</small>'}</b></div>`).join('');
   if(h!==lastC){lastC=h;$('bar').innerHTML=h;$('bar').hidden=g.ph==='fin'}else $('bar').hidden=g.ph==='fin'}
 const li=(i,v,top)=>`<div class="li${top?' top':''}">${face(COL[i])}<span>${esc(nm(i))}</span><b>${v}</b></div>`;
 function ui(){
@@ -497,7 +497,7 @@ function ui(){
   if(!g)h='<div class="card"><h2>準備中…</h2><p>数秒お待ちください。</p></div>';
   else if(!isHost&&!S.host&&!T.demo)h='<div class="card"><h2>司会を交代しています…</h2><p>数秒お待ちください。金額はそのまま残ります。</p></div>';
   else if(g.ph==='lobby'){
-    const n=IX().filter(seated).length,all=g.done.length===NG;
+    const n=IX().filter(seated).length,all=ORDER.every(k=>g.done.includes(k));
     h=`<div class="card menu"><h2>${all?'全ゲーム終了！':g.done.length?'つぎの勝負':'対戦メニュー'}</h2>`;
     if(isHost){h+=`<p class="note">${T.demo?'お試しモード：相手はコンピューター':`参加中 <b>${n}人</b> / ${N}人`}　下ほど高額</p>`;
       if(g.done.length)h+=`<button data-a="fin" ${all?'':'class="sub"'}>${all?'最終結果を発表':'ここまでで結果発表'}</button>`;
@@ -511,9 +511,9 @@ function ui(){
     if(q&&q.over){const o=IX().filter(i=>g.act[i]).sort((a,b)=>q.add[b]-q.add[a]);
       h=`<div class="card"><p class="note">${q.r} / ${q.of}回戦</p><h2>${esc(q.title)}</h2>${q.ans!=null?`<p>正解は <b class="qs">${esc(q.ans)}</b></p>`:''}${q.sub?`<p>${esc(q.sub)}</p>`:''}<div class="list">${o.map(i=>li(i,`<small>${esc(q.vals[i])}</small>　${q.add[i]?'+'+q.add[i]:0}点`,q.add[i]&&q.add[i]===q.add[o[0]])).join('')}</div></div>`}
     else if(ty!=='flag'&&ty!=='quick'&&ty!=='stop'&&ty!=='bal'&&(!q||now()<q.go))h=`<div class="card"><h2>${ty==='card'||ty==='touch'||ty==='jk'?`第${q?q.r:1}回戦`:q?`第${q.r}問　${q.nm[0]}`:'ひらめき早解き'}</h2><p>${ty==='card'?'何番なら、だれともかぶらない？':ty==='touch'?'赤1からスタート':ty==='jk'?'指示どおりに後出し！':q?q.nm[1]:'早く正解した人ほど高得点'}</p></div>`;
-    else if(ty==='jk'&&q){const x=q.jk[Math.min(19,Math.max(0,M.n))],lk=now()<M.shk,w=now()<q.go;
-      h=me<0?`<div class="card"><h2>後出しじゃんけん</h2><p>20問を先に解くのはだれ？　<span id="tl"></span></p></div>`:M.n>=20?'<div class="card"><h2>ゴール！</h2><p>ほかの人を待っています</p></div>':`<div class="card"><p class="note">${M.n+1} / 20　<span id="tl"></span></p><div class="hand">${HD[x[0]][1]}</div><div class="big rule" style="color:${['#d9261c','#1f5fc4','#17713f'][x[1]]}">${lk?'ちがう！':['勝て！','負けろ！','あいこ！'][x[1]]}</div><div class="op jk">${HD.map((y,v)=>`<button data-q="${v}" ${lk||w?'disabled':''}><i>${y[1]}</i>${y[0]}</button>`).join('')}</div><p class="note">まちがえると1秒止まります</p></div>`}
-    else if(ty==='touch'&&q){h=`<div class="card"><p class="qs">${me>=0&&M.n>=20?'ゴール！ ほかの人を待っています':'赤1 → 青1 → 赤2 → 青2 …'}　<span id="tl"></span></p><div class="op five">${q.nums.map((x,i)=>`<button data-q="${i}" class="${x%2?'red':'blue'}${me>=0&&x<=M.n?' hit':''}" ${me<0||!g.act[me]||now()<M.shk?'disabled':''}>${Math.ceil(x/2)}</button>`).join('')}</div><p class="note">まちがえると少し止まります</p></div>`}
+    else if(ty==='jk'&&q){const x=q.jk[Math.min(q.mx-1,Math.max(0,M.n))],lk=now()<M.shk,w=now()<q.go;
+      h=me<0?`<div class="card"><h2>後出しじゃんけん</h2><p>${q.mx}問を先に解くのはだれ？　<span id="tl"></span></p></div>`:M.n>=q.mx?'<div class="card"><h2>ゴール！</h2><p>ほかの人を待っています</p></div>':`<div class="card"><p class="note">${M.n+1} / ${q.mx}　<span id="tl"></span></p><div class="hand">${HD[x[0]][1]}</div><div class="big rule" style="color:${['#d9261c','#1f5fc4','#17713f'][x[1]]}">${lk?'ちがう！':['勝て！','負けろ！','あいこ！'][x[1]]}</div><div class="op jk">${HD.map((y,v)=>`<button data-q="${v}" ${lk||w?'disabled':''}><i>${y[1]}</i>${y[0]}</button>`).join('')}</div><p class="note">まちがえると1秒止まります</p></div>`}
+    else if(ty==='touch'&&q){h=`<div class="card"><p class="qs">${me>=0&&M.n>=q.mx?'ゴール！ ほかの人を待っています':`赤1→青1→赤2… <b>${q.mx/2}まで</b>`}　<span id="tl"></span></p><div class="op ${q.mx>20?'six':'five'}">${q.nums.map((x,i)=>`<button data-q="${i}" class="${x%2?'red':'blue'}${me>=0&&x<=M.n?' hit':''}" ${me<0||!g.act[me]||now()<M.shk?'disabled':''}>${Math.ceil(x/2)}</button>`).join('')}</div><p class="note">まちがえると少し止まります</p></div>`}
     else if(ty==='brain'||ty==='card'){const mine=M.pr===q.key,dis=mine||me<0||!g.act[me]?'disabled':'',bt=(v,o)=>`<button data-q="${v}" class="${mine&&M.op===v?'my':''}" ${dis}>${esc(o)}</button>`;
       h=`<div class="card"><p class="note">${q.r} / ${q.of}　のこり <span id="tl"></span></p>`+(ty==='card'?`<div class="qs">カードを1枚えらぶ</div><div class="op five" style="grid-template-columns:repeat(${CARDS()>5?4:CARDS()},minmax(0,1fr))">${Array.from({length:CARDS()},(_,i)=>i+1).map(v=>bt(v,v)).join('')}</div>`:
       `<div class="qs">${q.who!=null?`<span class="who">${face(COL[q.who])}</span> `:''}${q.qs.split('\n').map(esc).join('<br>')}</div>${q.big?`<div class="big qb">${esc(q.big)}</div>`:''}${q.fl?`<div class="flock">${q.fl.map(c=>face(COL[c])).join('')}</div>`:''}<div class="op${q.cell?' cells':q.fl?' four':''}">${q.op.map((o,i)=>bt(i,o)).join('')}</div>`)+`<p><b>${mine?'決定！ ほかの人を待っています':ty==='brain'&&me>=0?(q.cell?'ちがう文字をタップ':'答えを1つタップ'):'&nbsp;'}</b></p></div>`}}
@@ -582,7 +582,7 @@ async function openRoom(q){
 let mkN=5;const QT=[5000,10000,20000,30000];
 function mkUI(){$('ns').innerHTML=[2,3,4,5,6,7,8].map(n=>`<button type="button" data-n="${n}" class="${n===mkN?'on':''}">${n}</button>`).join('');const v=+$('tot').value;
   $('qs').innerHTML=QT.map(n=>`<button type="button" data-t="${n}" class="${n===v?'on':''}">${n.toLocaleString()}</button>`).join('');
-  if(v>=1000&&v<=1000000){setRoom({n:mkN,total:v});const k=Object.keys(PRIZE);$('pv').textContent=`最初のゲームは${PTXT(ORDER[0])}、最後のゲームは${PTXT(ORDER[7])}`}else $('pv').textContent='総額は1,000円から100万円までです。'}
+  if(v>=1000&&v<=1000000){setRoom({n:mkN,total:v});const k=Object.keys(PRIZE);$('pv').textContent=`最初のゲームは${PTXT(ORDER[0])}、最後のゲームは${PTXT(ORDER[ORDER.length-1])}`}else $('pv').textContent='総額は1,000円から100万円までです。'}
 $('bMake').onclick=()=>{$('mk').hidden=!$('mk').hidden;mkUI()};
 $('mk').addEventListener('click',e=>{const b=e.target.closest('button[type=button]');if(!b)return;if(b.dataset.n)mkN=+b.dataset.n;else $('tot').value=b.dataset.t;mkUI()});
 $('tot').addEventListener('input',mkUI);
