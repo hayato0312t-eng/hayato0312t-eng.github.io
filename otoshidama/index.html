@@ -237,6 +237,7 @@ function hostBoot(){
   if(!HO.on){HO.on=1;setInterval(tick,50)}T.offPush?.('ev');T.onPush('ev',e=>onEv(e));
 }
 const seated=i=>!!S.pl[i]&&(T.demo||!!S.on[i]);
+const cpuOK=()=>T.demo||ROOM!=='otoshidama2027'; // わが家の部屋だけは、本番にコンピューターを入れない
 function startGame(k,prac){
   const g=S.g,act=IX().map(i=>seated(i)||g.bots),t=now()+7000;
   if(!act.some(Boolean))return;
@@ -245,7 +246,7 @@ function startGame(k,prac){
   HO.bots={};HO.Q={};HO.last=now();HO.ty=[0,1,2,3,4].sort(()=>Math.random()-.5);
   for(let i=0;i<N;i++)if(g.bots&&!seated(i)||T.demo&&i!==me)HO.bots[i]={p:startPos(i),turn:0,skill:rnd(.7,1)};
   HO.F=f;T.set('f',f);
-  save({...g,ph:'play',id,k,prac:!!prac||(g.bots&&!T.demo),act,t0:t,t1:t+600000});
+  save({...g,ph:'play',id,k,prac:!!prac||(g.bots&&!cpuOK()),act,t0:t,t1:t+600000});
 }
 function log(s,kind,i){const f=HO.F;f.n++;f.log=s;f.lk=kind;f.li=i;HO.dirty=true}
 function finish(){ // 点数→同点は速さなど(tb)→それも同じなら抽選 の順で順位を決める
@@ -500,8 +501,8 @@ function ui(){
     h=`<div class="card menu"><h2>${all?'全ゲーム終了！':g.done.length?'つぎの勝負':'対戦メニュー'}</h2>`;
     if(isHost){h+=`<p class="note">${T.demo?'お試しモード：相手はコンピューター':`参加中 <b>${n}人</b> / ${N}人`}　下ほど高額</p>`;
       if(g.done.length)h+=`<button data-a="fin" ${all?'':'class="sub"'}>${all?'最終結果を発表':'ここまでで結果発表'}</button>`;
-      const nx=ORDER.find(k=>!g.done.includes(k));h+=ORDER.map((k,j)=>{const x=GAMES[k];return `<div class="gm"><span>${j+1}. ${x.n}<br><span class="note">${x.g}　${PZ(k).map(v=>v.toLocaleString()).join(' / ')}円</span></span><button class="sub" data-a="prac" data-k="${k}" ${n||g.bots?'':'disabled'}>練習</button><button class="${k===nx?'':'sub'}" data-a="start" data-k="${k}" ${(n&&!g.done.includes(k)&&(!g.bots||T.demo))?'':'disabled'}>${g.done.includes(k)?'済み':sure===k?n+'人で開始':'本番'}</button></div>`}).join('');
-      if(!T.demo&&!all)h+=`<label class="tg"><input type="checkbox" id="cBot" data-a="bots" ${g.bots?'checked':''}><span>空席にコンピューターを入れる（練習だけ）</span></label>`;
+      const nx=ORDER.find(k=>!g.done.includes(k));h+=ORDER.map((k,j)=>{const x=GAMES[k];return `<div class="gm"><span>${j+1}. ${x.n}<br><span class="note">${x.g}　${PZ(k).map(v=>v.toLocaleString()).join(' / ')}円</span></span><button class="sub" data-a="prac" data-k="${k}" ${n||g.bots?'':'disabled'}>練習</button><button class="${k===nx?'':'sub'}" data-a="start" data-k="${k}" ${(n&&!g.done.includes(k)&&(!g.bots||cpuOK()))?'':'disabled'}>${g.done.includes(k)?'済み':sure===k?n+'人で開始':'本番'}</button></div>`}).join('');
+      if(!T.demo&&!all)h+=`<label class="tg"><input type="checkbox" id="cBot" data-a="bots" ${g.bots?'checked':''}><span>空席にコンピューターを入れる${cpuOK()?'':'（練習だけ）'}</span></label>`;
       h+=T.demo?'<button class="sub" data-a="quit">お試しをやめる</button>':`${all?'':'<p class="note">この画面は終わるまで閉じないでください</p>'}<button class="sub" data-a="reset">${armed?'本当に全部消す（もう一度押す）':'金額と参加者をリセット'}</button>`;
     }else h+='<p>'+(S.host&&S.host.i>=0?esc(nm(S.host.i))+'さんがゲームを始めます。':'司会がゲームを始めます。')+'<br>参加中 '+n+'人 / '+N+'人</p>'+(me>=0?`<div class="list">${li(me,'あなた')}</div>`:'');
     h+='</div>'}
@@ -518,13 +519,13 @@ function ui(){
       `<div class="qs">${q.who!=null?`<span class="who">${face(COL[q.who])}</span> `:''}${q.qs.split('\n').map(esc).join('<br>')}</div>${q.big?`<div class="big qb">${esc(q.big)}</div>`:''}${q.fl?`<div class="flock">${q.fl.map(c=>face(COL[c])).join('')}</div>`:''}<div class="op${q.cell?' cells':q.fl?' four':''}">${q.op.map((o,i)=>bt(i,o)).join('')}</div>`)+`<p><b>${mine?'決定！ ほかの人を待っています':ty==='brain'&&me>=0?(q.cell?'ちがう文字をタップ':'答えを1つタップ'):'&nbsp;'}</b></p></div>`}}
   else if(g.ph==='res'){
     h=`<div class="card"><h2>${GAMES[g.k].n}${g.prac?'（練習）':''}</h2><div class="list">${g.ord.map((i,j)=>li(i,`<small>${fmt(g.k,g.pt[i])}　</small>${g.prac?(j+1)+'位':'+'+yen(g.gain[i])}`,j===0)).join('')}</div><p class="note">同点のときは速さなどで決め、それも同じなら抽選です</p>${isHost?'<button data-a="lobby">メニューにもどる</button>':'<p>'+(S.host&&S.host.i>=0?esc(nm(S.host.i))+'さん':'司会')+'が次へ進めます。</p>'}</div>`}
-  else if(g.ph==='fin'){const o=IX().filter(i=>S.pl[i]||T.demo||g.sc[i]).sort((a,b)=>g.sc[b]-g.sc[a]),v=i=>g.sc[i],sum=o.reduce((a,i)=>a+v(i),0);
+  else if(g.ph==='fin'){const o=IX().filter(i=>S.pl[i]||T.demo||g.bots||g.sc[i]).sort((a,b)=>g.sc[b]-g.sc[a]),v=i=>g.sc[i],sum=o.reduce((a,i)=>a+v(i),0);
     h=`<div class="card"><h2>お年玉 結果発表</h2><div class="list">${o.map((i,j)=>li(i,yen(v(i)),j===0)).join('')}</div><p>合計 ${yen(sum)}（${g.done.length}ゲーム）</p>${isHost?'<p>この画面を写真に撮っておこう！</p>'+'<button data-a="lobby">メニューにもどる</button>':'<p>この画面を写真に撮っておこう！</p>'}</div>`}
   if(h!==lastU){lastU=h;$('ui').innerHTML=h}
 }
 $('ui').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-q]');if(b&&!b.disabled){e.preventDefault();choose(+b.dataset.q)}});
 $('ui').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!isHost||!T.demo&&!conn)return;const a=b.dataset.a,g=S.g;
-  if(a==='start'&&!T.demo&&sure!==+b.dataset.k&&IX().filter(seated).length<N){sure=+b.dataset.k;ui();setTimeout(()=>{sure=-1;ui()},4000)} // 5人そろう前の押しまちがい防止
+  if(a==='start'&&!T.demo&&!g.bots&&sure!==+b.dataset.k&&IX().filter(seated).length<N){sure=+b.dataset.k;ui();setTimeout(()=>{sure=-1;ui()},4000)} // 5人そろう前の押しまちがい防止
   else if(a==='start'||a==='prac'){sure=-1;startGame(+b.dataset.k,a==='prac')}
   else if(a==='lobby'||a==='fin')save({...g,ph:a});
   else if(a==='bots')save({...g,bots:b.checked});
