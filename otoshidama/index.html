@@ -46,7 +46,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
   <p id="lead">瞬発・頭脳・判断の7番勝負。<br>だんだん賞金が上がり、最後まで逆転あり！</p>
   <div id="online" style="display:grid;gap:12px" hidden>
     <input id="name" maxlength="6" placeholder="よび名（6文字まで）" aria-label="よび名" autocomplete="off">
-    <p>自分のひつじを選ぶと参加します。<br>最初に入った人が司会も兼ねます。</p>
+    <p>自分のひつじを選ぶと参加します。<br>最初に入った人がスタート係です。</p>
     <div id="seats"></div>
   </div>
   <p id="msg" role="status"></p>
@@ -67,7 +67,7 @@ button:disabled{opacity:.4}button.sub{background:#ead9c4}button:focus-visible,in
   <div id="inv" hidden><p id="rt"></p><div class="row"><a id="line" target="_blank" rel="noopener">LINEで送る</a><button id="cp" class="sub">URLをコピー</button></div></div>
   <div class="row">
     <button id="bDemo">ひとりでお試し</button>
-    <button id="bHost" class="sub" hidden>司会だけする</button>
+    <button id="bHost" class="sub" hidden>遊ばずにスタート係だけする</button>
   </div>
 </div></section>
 
@@ -498,16 +498,17 @@ const li=(i,v,top)=>`<div class="li${top?' top':''}">${face(COL[i])}<span>${esc(
 function ui(){
   if($('app').hidden||!T)return;chips();const g=S.g;let h='';
   if(!g)h='<div class="card"><h2>準備中…</h2><p>数秒お待ちください。</p></div>';
-  else if(!isHost&&!S.host&&!T.demo)h='<div class="card"><h2>司会を交代しています…</h2><p>数秒お待ちください。記録はそのまま残ります。</p></div>';
+  else if(!isHost&&!S.host&&!T.demo)h='<div class="card"><h2>スタート係を交代しています…</h2><p>数秒お待ちください。記録はそのまま残ります。</p></div>';
   else if(g.ph==='lobby'){
     const n=IX().filter(seated).length,all=ORDER.every(k=>g.done.includes(k));
     h=`<div class="card menu"><h2>${all?'全ゲーム終了！':g.done.length?'つぎの勝負':'対戦メニュー'}</h2>`;
     if(isHost){h+=`<p class="note">${T.demo?'お試しモード：相手はコンピューター':`参加中 <b>${n}人</b> / ${N}人`}　${PT?'下ほど高ポイント':'下ほど高額'}</p>`;
+      if(!T.demo&&!all)h+='<p class="note"><b>あなたがスタート係！</b> そろったら上から順に「本番」を押してね。終わるまでこの画面は閉じないで</p>';
       if(g.done.length)h+=`<button data-a="fin" ${all?'':'class="sub"'}>${all?'最終結果を発表':'ここまでで結果発表'}</button>`;
       const nx=ORDER.find(k=>!g.done.includes(k));h+=ORDER.map((k,j)=>{const x=GAMES[k];return `<div class="gm"><span>${j+1}. ${x.n}<br><span class="note">${x.g}　${PZ(k).map(v=>v.toLocaleString()).join(' / ')}${UN()}</span></span><button class="sub" data-a="prac" data-k="${k}" ${n||g.bots?'':'disabled'}>練習</button><button class="${k===nx?'':'sub'}" data-a="start" data-k="${k}" ${(n&&!g.done.includes(k)&&(!g.bots||cpuOK()))?'':'disabled'}>${g.done.includes(k)?'済み':sure===k?n+'人で開始':'本番'}</button></div>`}).join('');
       if(!T.demo&&!all)h+=`<label class="tg"><input type="checkbox" id="cBot" data-a="bots" ${g.bots?'checked':''}><span>空席にコンピューターを入れる${cpuOK()?'':'（練習だけ）'}</span></label>`;
-      h+=T.demo?'<button class="sub" data-a="quit">お試しをやめる</button>':`${all?'':'<p class="note">この画面は終わるまで閉じないでください</p>'}<button class="sub" data-a="reset">${armed?'本当に全部消す（もう一度押す）':PT?'ポイントと参加者をリセット':'金額と参加者をリセット'}</button>`;
-    }else h+='<p>'+(S.host&&S.host.i>=0?esc(nm(S.host.i))+'さんがゲームを始めます。':'司会がゲームを始めます。')+'<br>参加中 '+n+'人 / '+N+'人</p>'+(me>=0?`<div class="list">${li(me,'あなた')}</div>`:'');
+      h+=T.demo?'<button class="sub" data-a="quit">お試しをやめる</button>':`<button class="sub" data-a="reset">${armed?'本当に全部消す（もう一度押す）':PT?'ポイントと参加者をリセット':'金額と参加者をリセット'}</button>`;
+    }else h+='<p>'+(S.host&&S.host.i>=0?esc(nm(S.host.i))+'さんがゲームを始めます。':'スタート係がゲームを始めます。')+'<br>参加中 '+n+'人 / '+N+'人</p>'+(me>=0?`<div class="list">${li(me,'あなた')}</div>`:'');
     h+='</div>'}
   else if(g.ph==='play'&&now()<g.t0){const x=GAMES[g.k];h=`<div class="card"><h2>${x.n}</h2><p>${g.prac?PT?'練習（ポイントは入りません）':'練習（お金は動きません）':'本番　'+PTXT(g.k)}</p><p>${x.r.replace('1〜5',`1〜${CARDS()}`)}</p><p><b>${x.c}</b></p><div class="big cnt" id="cd"></div></div>`}
   else if(g.ph==='play'){const f=F(),q=f?.q,ty=TY();
@@ -521,7 +522,7 @@ function ui(){
       h=`<div class="card"><p class="note">${q.r} / ${q.of}　のこり <span id="tl"></span></p>`+(ty==='card'?`<div class="qs">カードを1枚えらぶ</div><div class="op five" style="grid-template-columns:repeat(${CARDS()>5?4:CARDS()},minmax(0,1fr))">${Array.from({length:CARDS()},(_,i)=>i+1).map(v=>bt(v,v)).join('')}</div>`:
       `<div class="qs">${q.who!=null?`<span class="who">${face(COL[q.who])}</span> `:''}${q.qs.split('\n').map(esc).join('<br>')}</div>${q.big?`<div class="big qb">${esc(q.big)}</div>`:''}${q.fl?`<div class="flock">${q.fl.map(c=>face(COL[c])).join('')}</div>`:''}<div class="op${q.cell?' cells':q.fl?' four':''}">${q.op.map((o,i)=>bt(i,o)).join('')}</div>`)+`<p><b>${mine?'決定！ ほかの人を待っています':ty==='brain'&&me>=0?(q.cell?'ちがう文字をタップ':'答えを1つタップ'):'&nbsp;'}</b></p></div>`}}
   else if(g.ph==='res'){
-    h=`<div class="card"><h2>${GAMES[g.k].n}${g.prac?'（練習）':''}</h2><div class="list">${g.ord.map((i,j)=>li(i,`<small>${fmt(g.k,g.pt[i])}　</small>${g.prac?(j+1)+'位':'+'+yen(g.gain[i])}`,j===0)).join('')}</div><p class="note">同点のときは速さなどで決め、それも同じなら抽選です</p>${isHost?'<button data-a="lobby">メニューにもどる</button>':'<p>'+(S.host&&S.host.i>=0?esc(nm(S.host.i))+'さん':'司会')+'が次へ進めます。</p>'}</div>`}
+    h=`<div class="card"><h2>${GAMES[g.k].n}${g.prac?'（練習）':''}</h2><div class="list">${g.ord.map((i,j)=>li(i,`<small>${fmt(g.k,g.pt[i])}　</small>${g.prac?(j+1)+'位':'+'+yen(g.gain[i])}`,j===0)).join('')}</div><p class="note">同点のときは速さなどで決め、それも同じなら抽選です</p>${isHost?'<button data-a="lobby">メニューにもどる</button>':'<p>'+(S.host&&S.host.i>=0?esc(nm(S.host.i))+'さん':'スタート係')+'が次へ進めます。</p>'}</div>`}
   else if(g.ph==='fin'){const o=IX().filter(i=>S.pl[i]||T.demo||g.bots||g.sc[i]).sort((a,b)=>g.sc[b]-g.sc[a]),v=i=>g.sc[i],sum=o.reduce((a,i)=>a+v(i),0);
     h=`<div class="card"><h2>${PT?'':'お年玉 '}結果発表</h2><div class="list">${o.map((i,j)=>li(i,yen(v(i)),j===0)).join('')}</div><p>${PT?g.done.length+'ゲームの合計':'合計 '+yen(sum)+'（'+g.done.length+'ゲーム）'}</p>${isHost?'<p>この画面を写真に撮っておこう！</p>'+'<button data-a="lobby">メニューにもどる</button>':'<p>この画面を写真に撮っておこう！</p>'}</div>`}
   if(h!==lastU){lastU=h;$('ui').innerHTML=h}
@@ -579,7 +580,8 @@ async function openRoom(q){
   if(PT){$('ttl').textContent=document.title='ひつじポイント争奪戦';$('lead').innerHTML='瞬発・頭脳・判断の7番勝負。<br>後のゲームほど高ポイント、最後まで逆転あり！'}
   const u=location.origin+location.pathname+'?r='+q;$('line').href='https://line.me/R/share?text='+encodeURIComponent((PT?'ひつじポイント争奪戦！ ':'お年玉争奪戦！ ')+'ここから参加してね\n'+u);
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(u);$('cp').textContent='コピーしました'}catch(e){say(u)}};
-  $('online').hidden=$('inv').hidden=$('bHost').hidden=false;$('name').value=store.get('name')||'';if(/[?&]new=1/.test(location.search)){$('online').before($('inv'));history.replaceState(null,'',location.pathname+'?r='+q)} // 作った人には招待を先に見せる
+  $('online').hidden=$('inv').hidden=false;$('bHost').hidden=q==='otoshidama2027'; // わが家の部屋は全員が遊ぶので出さない
+  $('name').value=store.get('name')||'';if(/[?&]new=1/.test(location.search)){$('online').before($('inv'));history.replaceState(null,'',location.pathname+'?r='+q)} // 作った人には招待を先に見せる
   let first=true;wire();T.onConn(c=>{if(c&&first){first=false;say('')}})
 }
 /* 部屋を作る */
